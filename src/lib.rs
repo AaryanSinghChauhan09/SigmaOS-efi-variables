@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS-efi-variables: efi variables component model.
 //!
 //! Real implementation: variabless, events, validation, deterministic storage.
