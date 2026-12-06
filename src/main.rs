@@ -72,8 +72,119 @@ fn now() -> u64 {
         .unwrap_or(0)
 }
 
+/// `nvram` subcommands read/write real efivarfs variables.
+fn nvram_command(args: &[String]) -> Option<ExitCode> {
+    if args.first().map(String::as_str) != Some("nvram") {
+        return None;
+    }
+    let opt = |flag: &str, default: &str| -> String {
+        args.windows(2)
+            .find(|w| w[0] == flag)
+            .map(|w| w[1].clone())
+            .unwrap_or_else(|| default.to_string())
+    };
+    let sub = args.get(1).map(String::as_str).unwrap_or("");
+    if !matches!(sub, "list" | "get" | "set") {
+        eprintln!("usage: nvram <list|get|set> ...");
+        return Some(ExitCode::from(2));
+    }
+    let result: Result<(), String> = (|| {
+        let dir = std::path::PathBuf::from(opt("--dir", efivar::efivars::DEFAULT_DIR));
+        match sub {
+            "list" => {
+                let vars = efivar::efivars::read_all(&dir).map_err(|e| e.to_string())?;
+                use std::io::Write;
+                let mut out = std::io::BufWriter::new(std::io::stdout().lock());
+                for v in &vars {
+                    let _ = writeln!(
+                        out,
+                        "{}\t{}\tattrs=0x{:08x}\t{} bytes",
+                        v.name,
+                        v.guid,
+                        v.attributes,
+                        v.data.len()
+                    );
+                }
+            }
+            "get" => {
+                let name = args.get(2).ok_or("usage: nvram get <name> [--guid G]")?;
+                let guid = args
+                    .windows(2)
+                    .find(|w| w[0] == "--guid")
+                    .and_then(|w| efivar::efivars::parse_guid(&w[1]));
+                let vars = match guid {
+                    Some(g) => efivar::efivars::read_one(&dir, name, &g)
+                        .map_err(|e| e.to_string())?
+                        .into_iter()
+                        .collect::<Vec<_>>(),
+                    None => efivar::efivars::find_by_name(&dir, name).map_err(|e| e.to_string())?,
+                };
+                match vars.first() {
+                    Some(v) => {
+                        println!("{}-{} attrs=0x{:08x}", v.name, v.guid, v.attributes);
+                        let hex: String = v
+                            .data
+                            .iter()
+                            .take(128)
+                            .map(|b| format!("{b:02x}"))
+                            .collect();
+                        println!("{hex}");
+                        if let Some(s) = v.as_utf16() {
+                            if !s.is_empty() {
+                                println!("utf16: {s:?}");
+                            }
+                        }
+                        if let Some(s) = v.as_u8() {
+                            println!("u8: {s}");
+                        }
+                    }
+                    None => return Err(format!("{name}: not found")),
+                }
+            }
+            "set" => {
+                let name = args
+                    .get(2)
+                    .ok_or("usage: nvram set <name> <hex> [--guid G] [--attrs N]")?;
+                let hex = args
+                    .get(3)
+                    .ok_or("usage: nvram set <name> <hex> [--guid G] [--attrs N]")?;
+                let guid = args
+                    .windows(2)
+                    .find(|w| w[0] == "--guid")
+                    .and_then(|w| efivar::efivars::parse_guid(&w[1]))
+                    .unwrap_or(efivar::EfiGuid::GLOBAL);
+                let attrs = args
+                    .windows(2)
+                    .find(|w| w[0] == "--attrs")
+                    .and_then(|w| u32::from_str_radix(w[1].trim_start_matches("0x"), 16).ok())
+                    .unwrap_or(0x7);
+                let clean: String = hex.chars().filter(|c| c.is_ascii_hexdigit()).collect();
+                if !clean.len().is_multiple_of(2) {
+                    return Err("hex data must have even length".into());
+                }
+                let mut data = Vec::with_capacity(clean.len() / 2);
+                for i in (0..clean.len()).step_by(2) {
+                    data.push(u8::from_str_radix(&clean[i..i + 2], 16).map_err(|e| e.to_string())?);
+                }
+                efivar::efivars::write_one(&dir, name, &guid, attrs, &data)
+                    .map_err(|e| format!("{}: {e}", dir.display()))?;
+                println!("wrote {} bytes to {}-{}", data.len(), name, guid);
+            }
+            _ => unreachable!(),
+        }
+        Ok(())
+    })();
+    Some(match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => fail(e),
+    })
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if let Some(code) = nvram_command(&args) {
+        return code;
+    }
     if args.iter().any(|a| a == "--help" || a == "-h") {
         usage();
     }

@@ -5,3 +5,10 @@ version = 4
 [[package]]
 name = "SigmaOS-efi-variables"
 version = "0.1.0"
+dependencies = [
+ "efivar",
+]
+
+[[package]]
+name = "efivar"
+version = "0.1.0"
