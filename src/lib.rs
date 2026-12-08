@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-efi-variables — EFI variable store inspector.
 //!
 //! Parses /sys/firmware/efi/efivars files (each file = one EFI var:
