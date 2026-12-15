@@ -12,3 +12,4 @@ dependencies = [
 [[package]]
 name = "efivar"
 version = "0.1.0"
+source = "git+https://github.com/AaryanSinghChauhan09/SigmaOS-efivar.git?rev=e8de46437e5d07123bf955c61f1c2bdf30358eaa#e8de46437e5d07123bf955c61f1c2bdf30358eaa"
