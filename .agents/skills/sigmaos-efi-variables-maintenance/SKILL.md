@@ -1,6 +1,6 @@
 ---
 name: sigmaos-efi-variables-maintenance
-description: Maintain SigmaOS-efi-variables (system): efi variables component
+description: "Maintain SigmaOS-efi-variables (system): efi variables component"
 ---
 
 # SigmaOS-efi-variables Maintenance & Parity Skill
