@@ -7,7 +7,7 @@ description = "EFI variable store inspector"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-efi-variables"]
 depends_on = []
 
 [maturity]
