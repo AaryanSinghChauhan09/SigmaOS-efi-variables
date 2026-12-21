@@ -3,7 +3,7 @@ name = "SigmaOS-efi-variables"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "efi variables component"
+description = "EFI variable store inspector"
 upstream = []
 
 [contract]

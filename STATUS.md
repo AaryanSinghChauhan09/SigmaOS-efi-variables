@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** efi variables component
+- **Description:** EFI variable store inspector
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-efi-variables` · Version `0.1.0` · Kind `boot` · Category `Boot`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
