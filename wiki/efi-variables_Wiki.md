@@ -4,7 +4,7 @@ efi variables component
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-efi-variables`
 - **Maturity:** Implemented
 - **Language:** rust
 
