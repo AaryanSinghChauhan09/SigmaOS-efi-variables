@@ -1,6 +1,6 @@
 # SigmaOS-efi-variables
 
-- **Description:** efi variables component
+- **Description:** EFI variable store inspector
 - **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 2 source file(s), ~318 non-empty LOC
 - **Tests:** `tests/` present
